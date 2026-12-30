@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Denizhan Yücel Birebir Klarnet Eğitimi</title>
+<style>
+  :root {
+    --bg: #0b0d12; --bg-card: #131720; --bg-elev: #1a202c; --border: #262e3e;
+    --text: #f3f4f6; --muted: #9ca3af; --gold: #f59e0b; --emerald: #10b981;
+    --emerald-bg: rgba(16,185,129,.14); --amber-bg: rgba(245,158,11,.14);
+    --red: #ef4444; --red-bg: rgba(239,68,68,.14); --blue: #3b82f6;
+    --blue-bg: rgba(59,130,246,.14); --wa: #25d366; --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Color Emoji", "Apple Color Emoji", sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.5; min-height: 100vh;
+  }
+  a { color: var(--gold); text-decoration: none; }
+  .container { max-width: 1180px; margin: 0 auto; padding: 20px 16px 60px; }
+  header {
+    background: linear-gradient(135deg, #131720 0%, #0f131a 100%);
+    border-bottom: 1px solid var(--border); padding: 18px 0; position: sticky; top: 0; z-index: 50;
+  }
+  .header-inner {
+    max-width: 1180px; margin: 0 auto; padding: 0 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-icon {
+    width: 44px; height: 44px; border-radius: 12px; background: var(--amber-bg);
+    border: 1px solid rgba(245,158,11,.35); display: flex; align-items: center; justify-content: center; font-size: 22px;
+  }
+  .brand h1 { font-size: 18px; font-weight: 700; color: #fff; }
+  .brand p { font-size: 12px; color: var(--muted); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 9px 14px; border-radius: 9px; font-size: 13px; font-weight: 600;
+    border: 1px solid transparent; cursor: pointer; transition: .18s ease; font-family: inherit;
+  }
+  .btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  .btn-primary { background: var(--gold); color: #0b0d12; }
+  .btn-emerald { background: var(--emerald); color: #062118; }
+  .btn-wa { background: var(--wa); color: #062118; }
+  .btn-ghost { background: var(--bg-elev); color: var(--text); border-color: var(--border); }
+  .btn-danger { background: var(--red-bg); color: #fca5a5; border-color: rgba(239,68,68,.35); }
+  .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 7px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0; }
+  .tab {
+    padding: 10px 16px; border-radius: 10px; background: var(--bg-card);
+    border: 1px solid var(--border); color: var(--muted); cursor: pointer; font-size: 13px; font-weight: 600;
+  }
+  .tab.active { background: var(--amber-bg); border-color: var(--gold); color: var(--gold); }
+  .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 18px; }
+  .card h2 { font-size: 16px; margin-bottom: 10px; color: #fff; }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .stat { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+  .stat .label { font-size: 12px; color: var(--muted); }
+  .stat .val { font-size: 26px; font-weight: 800; margin-top: 4px; color: #fff; }
+  .days-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 14px; }
+  .day-btn {
+    min-width: 78px; padding: 10px 8px; border-radius: 10px; background: var(--bg-elev);
+    border: 1px solid var(--border); color: var(--text); cursor: pointer; text-align: center; flex-shrink: 0;
+  }
+  .day-btn.active { background: var(--gold); color: #0b0d12; border-color: var(--gold); font-weight: 700; }
+  .day-btn small { display: block; font-size: 11px; opacity: .8; }
+  .slots-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+  .slot { padding: 14px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-elev); text-align: center; cursor: pointer; }
+  .slot .time { font-size: 16px; font-weight: 700; }
+  .slot .badge { font-size: 11px; margin-top: 4px; display: inline-block; padding: 2px 8px; border-radius: 99px; }
+  .slot.free { border-color: rgba(16,185,129,.35); }
+  .slot.free .badge { background: var(--emerald-bg); color: #6ee7b7; }
+  .slot.pending { border-color: rgba(245,158,11,.4); opacity: .85; cursor: not-allowed; }
+  .slot.pending .badge { background: var(--amber-bg); color: #fcd34d; }
+  .slot.booked { border-color: rgba(59,130,246,.4); opacity: .85; cursor: not-allowed; }
+  .slot.booked .badge { background: var(--blue-bg); color: #93c5fd; }
+  .slot.closed { border-color: rgba(239,68,68,.3); opacity: .55; cursor: not-allowed; }
+  .slot.closed .badge { background: var(--red-bg); color: #fca5a5; }
+  .form-group { margin-bottom: 12px; }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+  input, select, textarea {
+    width: 100%; padding: 10px 12px; border-radius: 9px; background: var(--bg);
+    border: 1px solid var(--border); color: var(--text); font-size: 13px; font-family: inherit;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--gold); }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; white-space: nowrap; }
+  .table-wrap { overflow-x: auto; max-height: 620px; overflow-y: auto; }
+  .pill { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+  .pill-active { background: var(--emerald-bg); color: #6ee7b7; }
+  .pill-done { background: var(--blue-bg); color: #93c5fd; }
+  .pill-pending { background: var(--amber-bg); color: #fcd34d; }
+  .alert {
+    padding: 13px 15px; border-radius: 10px; font-size: 13px; margin-bottom: 14px;
+    background: var(--amber-bg); border: 1px solid rgba(245,158,11,.35); color: #fde68a;
+  }
+  .alert-ok { background: var(--emerald-bg); border-color: rgba(16,185,129,.35); color: #a7f3d0; }
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,.72); display: none;
+    align-items: center; justify-content: center; padding: 16px; z-index: 100;
+  }
+  .modal-bg.open { display: flex; }
+  .modal { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; width: 100%; max-width: 460px; }
+  .preview-box {
+    background: #0d1a14; border: 1px solid rgba(37,211,102,.3); border-radius: 10px;
+    padding: 14px; white-space: pre-wrap; font-size: 13px; color: #e5e7eb; max-height: 360px; overflow-y: auto;
+  }
+  .hidden { display: none !important; }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; background: var(--emerald); color: #062118;
+    padding: 10px 16px; border-radius: 9px; font-weight: 700; font-size: 13px; z-index: 200; display: none;
+  }
+  .flex-gap { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .sync-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    background: rgba(16,185,129,.08); border: 1px solid rgba(16,185,129,.28);
+    border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: 12px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon">&#x1F3B5;</div>
+      <div>
+        <h1>Denizhan Yücel Birebir Klarnet Eğitimi</h1>
+        <p>11:00 – 23:00 Birebir Online Ders Randevu Sistemi (45 Dakika • Google Meet)</p>
+      </div>
+    </div>
+    <div class="flex-gap">
+      <button class="btn btn-ghost btn-sm" id="btnToggleAdmin" onclick="toggleAdminMode()">&#x1F512; Yönetici Paneli</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <!-- STUDENT VIEW (CLEAN, NO ADMIN DATA) -->
+  <div id="studentView">
+    <div id="prefillBanner" class="alert alert-ok hidden"></div>
+    <div class="alert">
+      <b>&#x26A0;&#xFE0F; Ders Planlaması Uyarıları:</b>
+      <ul style="margin:8px 0 0 18px; line-height:1.7;">
+        <li>Her öğrenci her hafta 1 defa ders saati seçebilir</li>
+        <li>Seçiminizi onayladıktan sonra saat değişikliği için lütfen eğitmeninizle iletişime geçin</li>
+        <li>Dolu görünen saatler kapatılmış veya başka bir öğrenci tarafından alınmıştır</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>&#x1F4C5; Ders Günü &amp; Saati Seçin (45 Dakika)</h2>
+      <div class="days-strip" id="studentDays"></div>
+      <div class="slots-grid" id="studentSlots"></div>
+    </div>
+  </div>
+
+  <!-- ADMIN VIEW (PIN: 1453) -->
+  <div id="adminView" class="hidden">
+    <div class="stats-grid" id="adminStats"></div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="students" onclick="switchTab('students')">&#x1F465; 13. Sezon Öğrenci Listesi (Gizli)</button>
+      <button class="tab" data-tab="bookings" onclick="switchTab('bookings')">&#x1F4CB; Randevular</button>
+      <button class="tab" data-tab="availability" onclick="switchTab('availability')">&#x23F0; Saat Yönetimi</button>
+      <button class="tab" data-tab="whatsapp" onclick="switchTab('whatsapp')">&#x1F4AC; Mesaj Şablonu &amp; Ayarlar</button>
+    </div>
+
+    <div id="tab-students">
+      <div class="sync-bar">
+        <div>
+          <b>&#x1F512; 13. Sezon Listesi (Yöneticiye Özel):</b> <code>13_sezon_guncel</code>
+          <span id="syncStatus" style="color:var(--muted); margin-left:8px;">Hazır (102 öğrenci yüklü)</span>
+        </div>
+        <div class="flex-gap">
+          <a class="btn btn-ghost btn-sm" href="https://docs.google.com/spreadsheets/d/1PkTKktvznokzWOwDhEi-0uwzfyZ-gaN1UGN7TuhgzEo/edit?gid=1790188143#gid=1790188143" target="_blank" rel="noopener">&#x1F4CA; Sheets Tablosu</a>
+          <button class="btn btn-emerald btn-sm" onclick="syncFromGoogleSheets()">&#x1F504; Google Sheets'ten Canlı Güncelle</button>
+          <button class="btn btn-ghost btn-sm" onclick="exportStudentsCSV()">&#x2B07;&#xFE0F; CSV İndir</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="margin-bottom:12px;">
+          <div class="form-group" style="margin:0;">
+            <label>Öğrenci Ara</label>
+            <input type="text" id="studentSearch" placeholder="İsim soyisim ile filtrele..." oninput="renderStudentsTable()">
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label>Durum Filtresi</label>
+            <select id="studentFilter" onchange="renderStudentsTable()">
+              <option value="all">Tümü</option>
+              <option value="active">Aktif (Kalan Ders &gt; 0)</option>
+              <option value="done">Tamamlandı (Kalan Ders = 0)</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin:0; display:flex; align-items:flex-end;">
+            <button class="btn btn-primary" style="width:100%;" onclick="document.getElementById('addStudentModal').classList.add('open')">+ Yeni Öğrenci Ekle</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th><th>Ad Soyad</th><th>Telefon</th><th>Hitap</th>
+                <th>Toplam Hak</th><th>Yapılan</th><th>Kalan</th><th>Durum</th><th>WhatsApp &amp; İşlem</th>
+              </tr>
+            </thead>
+            <tbody id="studentsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-bookings" class="hidden">
+      <div class="card">
+        <h2>&#x1F4CB; Gelen Randevu Talepleri &amp; Google Takvim</h2>
+        <div id="bookingsList"></div>
+      </div>
+    </div>
+
+    <div id="tab-availability" class="hidden">
+      <div class="card">
+        <h2>&#x23F0; Müsaitlik Yönetimi (11:00 – 23:00)</h2>
+        <div class="days-strip" id="adminDays"></div>
+        <div class="flex-gap" style="margin-bottom:14px;">
+          <button class="btn btn-emerald btn-sm" onclick="bulkDay('open')">Tüm Günü Aç</button>
+          <button class="btn btn-danger btn-sm" onclick="bulkDay('close')">Tüm Günü Kapat</button>
+          <button class="btn btn-ghost btn-sm" onclick="bulkDay('evening')">Sadece Akşamları Aç (17:00-23:00)</button>
+        </div>
+        <div class="slots-grid" id="adminSlots"></div>
+      </div>
+    </div>
+
+    <div id="tab-whatsapp" class="hidden">
+      <div class="card">
+        <h2>&#x1F310; Canlı Site Linki (Öğrencilere Gönderilecek)</h2>
+        <div class="form-group">
+          <label>Yayınlanan Site URL'si (Netlify / GitHub Pages / Vercel)</label>
+          <input type="url" id="publicSiteUrl" placeholder="https://denizhan-klarnet.netlify.app/" onchange="saveSettings()">
+        </div>
+        <div class="form-group">
+          <label>Google Apps Script Web App URL (Gerçek Online Senkronizasyon &amp; Google Takvim)</label>
+          <div class="flex-gap">
+            <input type="url" id="appsScriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" onchange="saveAppsScriptEndpoint()">
+            <button class="btn btn-emerald btn-sm" onclick="saveAppsScriptEndpoint()">Bağla &amp; Eşitle</button>
+          </div>
+        </div>
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--text);">
+          <input type="checkbox" id="appendLinkToggle" style="width:auto;" onchange="saveSettings(); updateTemplatePreview();">
+          Mesajın sonuna kişiselleştirilmiş randevu linkini ekle
+        </label>
+      </div>
+      <div class="card">
+        <h2>&#x1F4AC; Düzenlenebilir WhatsApp Mesaj Şablonu</h2>
+        <div class="row">
+          <div>
+            <label>Şablon Metni</label>
+            <textarea id="waTemplateInput" style="min-height:320px;" oninput="saveSettings(); updateTemplatePreview();"></textarea>
+            <div class="flex-gap" style="margin-top:8px;">
+              <button class="btn btn-primary btn-sm" onclick="saveSettings(); showToast('Şablon kaydedildi!');">Kaydet</button>
+              <button class="btn btn-ghost btn-sm" onclick="resetTemplate()">Varsayılan Şablona Dön</button>
+            </div>
+          </div>
+          <div>
+            <label>Canlı Önizleme (Örnek: Harun Bey)</label>
+            <div class="preview-box" id="waPreviewBox"></div>
+            <div class="flex-gap" style="margin-top:8px;">
+              <button class="btn btn-emerald btn-sm" onclick="copyText(getPreviewText())">&#x1F4CB; Kopyala</button>
+              <a class="btn btn-wa btn-sm" id="testWaBtn" target="_blank" rel="noopener">&#x1F4AC; WhatsApp'ta Test Et</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD STUDENT MODAL -->
+<div class="modal-bg" id="addStudentModal">
+  <div class="modal">
+    <h2>+ Yeni Öğrenci Ekle</h2>
+    <div class="form-group" style="margin-top:10px;"><label>Ad Soyad</label><input type="text" id="newStName"></div>
+    <div class="row">
+      <div class="form-group"><label>Telefon</label><input type="tel" id="newStPhone" placeholder="90555..."></div>
+      <div class="form-group"><label>Hitap</label><select id="newStTitle"><option value="Bey">Bey</option><option value="Hanım">Hanım</option></select></div>
+    </div>
+    <div class="row">
+      <div class="form-group"><label>Toplam Ders Hakkı</label><input type="number" id="newStTotal" value="4" min="1"></div>
+      <div class="form-group"><label>Yapılan Ders</label><input type="number" id="newStDone" value="0" min="0"></div>
+    </div>
+    <div class="flex-gap" style="justify-content:flex-end; margin-top:14px;">
+      <button class="btn btn-ghost" onclick="closeModal('addStudentModal')">İptal</button>
+      <button class="btn btn-primary" onclick="addStudentManual()">Ekle</button>
+    </div>
+  </div>
+</div>
+
+<!-- BOOKING MODAL -->
+<div class="modal-bg" id="bookingModal">
+  <div class="modal">
+    <h2 style="margin-bottom:6px;">&#x1F3B5; Randevu Oluştur</h2>
+    <p id="bookingSlotLabel" style="font-size:13px; color:var(--gold); margin-bottom:14px;"></p>
+    <div class="form-group"><label>İsim Soyisim</label><input type="text" id="bookName" placeholder="Örn: Ahmet Yılmaz"></div>
+    <div class="form-group"><label>Telefon / WhatsApp Numarası</label><input type="tel" id="bookPhone" placeholder="Örn: 0555 123 45 67"></div>
+    <div class="flex-gap" style="justify-content:flex-end; margin-top:16px;">
+      <button class="btn btn-ghost" onclick="closeModal('bookingModal')">Vazgeç</button>
+      <button class="btn btn-primary" onclick="submitBooking()">Randevu Talebi Gönder</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESCHEDULE MODAL (ADMIN ONLY) -->
+<div class="modal-bg" id="rescheduleModal">
+  <div class="modal">
+    <h2>&#x1F504; Ders Saatini Değiştir (Yönetici)</h2>
+    <p id="rescheduleInfo" style="font-size:13px; color:var(--gold); margin:6px 0 12px;"></p>
+    <div class="form-group"><label>Yeni Tarih</label><input type="date" id="rescheduleDate"></div>
+    <div class="form-group"><label>Yeni Saat (11:00 - 23:00)</label><select id="rescheduleHour"></select></div>
+    <div class="flex-gap" style="justify-content:flex-end; margin-top:14px;">
+      <button class="btn btn-ghost" onclick="closeModal('rescheduleModal')">İptal</button>
+      <button class="btn btn-primary" onclick="saveReschedule()">Kaydet &amp; Takvim Linki Güncelle</button>
+    </div>
+  </div>
+</div>
+
+<!-- PIN MODAL -->
+<div class="modal-bg" id="pinModal">
+  <div class="modal">
+    <h2>&#x1F512; Yönetici Girişi</h2>
+    <p style="font-size:12px; color:var(--muted); margin:6px 0 12px;">Yönetici girişi için şifrenizi girin.</p>
+    <input type="password" id="pinInput" placeholder="PIN kodunu girin" onkeydown="if(event.key==='Enter')verifyPin()">
+    <div class="flex-gap" style="justify-content:flex-end; margin-top:14px;">
+      <button class="btn btn-ghost" onclick="closeModal('pinModal')">İptal</button>
+      <button class="btn btn-primary" onclick="verifyPin()">Giriş Yap</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SHEET_ID = '1PkTKktvznokzWOwDhEi-0uwzfyZ-gaN1UGN7TuhgzEo';
+const SHEET_GID = '1790188143';
+const INITIAL_STUDENTS = [{"id": 1, "name": "Hakan Durgut", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 2}, {"id": 2, "name": "Saltuk Buğra Dağ", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 0}, {"id": 3, "name": "Ahmet Talha Esen", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 2}, {"id": 4, "name": "Hamza Kurt", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 2}, {"id": 5, "name": "Emre İbrahimoğlu", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 2}, {"id": 6, "name": "Kerem Güvenci", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 2}, {"id": 7, "name": "Yasin Yaman", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 2}, {"id": 8, "name": "Tuğser Yetişkin", "phone": "", "title": "Bey", "totalLessons": 6, "doneLessons": 3}, {"id": 9, "name": "İsmail Furkan Yaşar", "phone": "", "title": "Bey", "totalLessons": 10, "doneLessons": 2}, {"id": 10, "name": "Sergen Sağınç", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 2}, {"id": 11, "name": "Alper Seren", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 2}, {"id": 12, "name": "Ozan Üzücek", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 2}, {"id": 13, "name": "Halil Kutlu", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 2}, {"id": 14, "name": "Arda Önbey", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 2}, {"id": 15, "name": "Enes Gül", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 2}, {"id": 16, "name": "Yusuf Öztürk", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 1}, {"id": 17, "name": "Ali İlhan", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 1}, {"id": 18, "name": "Hüsem Bilir", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 2}, {"id": 19, "name": "Mert İdris Özsünbül", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 2}, {"id": 20, "name": "Bahadır Kaya", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 2}, {"id": 21, "name": "Emre Çaylak", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 0}, {"id": 22, "name": "Eren Taşgın", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 2}, {"id": 23, "name": "İrfan Patoğlu", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 2}, {"id": 24, "name": "Faruk Karaca", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 2}, {"id": 25, "name": "İlkercan Balpetek", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 2}, {"id": 26, "name": "Erhan Coşkun", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 2}, {"id": 27, "name": "Murat Barlas", "phone": "", "title": "Bey", "totalLessons": 4, "doneLessons": 1}, {"id": 28, "name": "Dinçer Can Kemer", "phone": "", "title": "Bey", "totalLessons": 4, "doneLessons": 3}, {"id": 29, "name": "Serhat Dalyancı", "phone": "", "title": "Bey", "totalLessons": 4, "doneLessons": 3}, {"id": 30, "name": "Sarp Türkiş", "phone": "", "title": "Bey", "totalLessons": 4, "doneLessons": 4}, {"id": 31, "name": "Mustafa Sarı", "phone": "", "title": "Bey", "totalLessons": 4, "doneLessons": 1}, {"id": 32, "name": "Abdullah Kaplan", "phone": "", "title": "Bey", "totalLessons": 4, "doneLessons": 2}, {"id": 33, "name": "Mert Kocaağa", "phone": "", "title": "Bey", "totalLessons": 4, "doneLessons": 2}, {"id": 34, "name": "Tahir Erdoğan", "phone": "", "title": "Bey", "totalLessons": 4, "doneLessons": 4}, {"id": 35, "name": "Evren Gençaslan", "phone": "", "title": "Bey", "totalLessons": 4, "doneLessons": 2}, {"id": 36, "name": "Alper Denizoğlu", "phone": "", "title": "Bey", "totalLessons": 4, "doneLessons": 3}, {"id": 37, "name": "Doğukan İbrahim Yılmaz", "phone": "", "title": "Bey", "totalLessons": 4, "doneLessons": 4}, {"id": 38, "name": "Berfin Özaltaş Türkay", "phone": "", "title": "Hanım", "totalLessons": 4, "doneLessons": 2}, {"id": 39, "name": "Murat Güngör", "phone": "", "title": "Bey", "totalLessons": 4, "doneLessons": 3}, {"id": 40, "name": "Samet Akbaş", "phone": "", "title": "Bey", "totalLessons": 6, "doneLessons": 3}, {"id": 41, "name": "Zafer Heper", "phone": "", "title": "Bey", "totalLessons": 4, "doneLessons": 3}, {"id": 42, "name": "Ayşenur Karadoğan", "phone": "", "title": "Hanım", "totalLessons": 3, "doneLessons": 3}, {"id": 43, "name": "Furkan Bilgili", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 1}, {"id": 44, "name": "Ömer Can Sağlam", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 0}, {"id": 45, "name": "Muhittin Yalçın", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 1}, {"id": 46, "name": "Tuğçe Güver", "phone": "", "title": "Hanım", "totalLessons": 2, "doneLessons": 0}, {"id": 47, "name": "Muhammed Efe Bekar", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 1}, {"id": 48, "name": "Ahmet Koçboğa", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 0}, {"id": 49, "name": "Habibcan Güler", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 1}, {"id": 50, "name": "Sedat Polat", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 0}, {"id": 51, "name": "Bekir Albasan", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 0}, {"id": 52, "name": "Ozan Anbaroğlu", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 0}, {"id": 53, "name": "Kadir Özcan", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 0}, {"id": 54, "name": "Ece Gürbüz", "phone": "", "title": "Hanım", "totalLessons": 2, "doneLessons": 0}, {"id": 55, "name": "Engin Günaydın", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 0}, {"id": 56, "name": "Leyla Süleyman", "phone": "", "title": "Hanım", "totalLessons": 2, "doneLessons": 0}, {"id": 57, "name": "İlker Kalle", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 1}, {"id": 58, "name": "Murat İnceloğlu", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 0}, {"id": 59, "name": "Erhan Demirel", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 1}, {"id": 60, "name": "Mehmet İsmail Dönmez", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 1}, {"id": 61, "name": "Mert Yalçın", "phone": "", "title": "Bey", "totalLessons": 4, "doneLessons": 1}, {"id": 62, "name": "Hediye Gündüzalp", "phone": "", "title": "Hanım", "totalLessons": 4, "doneLessons": 0}, {"id": 63, "name": "Ramazan Bakır", "phone": "", "title": "Bey", "totalLessons": 4, "doneLessons": 0}, {"id": 64, "name": "Emre Güzel", "phone": "", "title": "Bey", "totalLessons": 4, "doneLessons": 0}, {"id": 65, "name": "Cemre Aktaş", "phone": "", "title": "Hanım", "totalLessons": 4, "doneLessons": 0}, {"id": 66, "name": "Murat Gür", "phone": "", "title": "Bey", "totalLessons": 4, "doneLessons": 0}, {"id": 67, "name": "Emir Yusuf Utku", "phone": "", "title": "Bey", "totalLessons": 4, "doneLessons": 1}, {"id": 68, "name": "Mustafa Çavdar", "phone": "", "title": "Bey", "totalLessons": 4, "doneLessons": 0}, {"id": 69, "name": "Nevaf Bals", "phone": "", "title": "Bey", "totalLessons": 4, "doneLessons": 0}, {"id": 70, "name": "Haruncan Çoban", "phone": "", "title": "Bey", "totalLessons": 4, "doneLessons": 1}, {"id": 71, "name": "Mehmet Şam", "phone": "", "title": "Bey", "totalLessons": 4, "doneLessons": 1}, {"id": 72, "name": "Kemal Kasımoğlu", "phone": "", "title": "Bey", "totalLessons": 4, "doneLessons": 1}, {"id": 73, "name": "Mustafa Enes Demir", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 0}, {"id": 74, "name": "Gökhan Polat", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 0}, {"id": 75, "name": "Ebru Adalıoğlu", "phone": "", "title": "Hanım", "totalLessons": 2, "doneLessons": 0}, {"id": 76, "name": "Fatih Sungur", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 0}, {"id": 77, "name": "Hasan Bozdağ", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 0}, {"id": 78, "name": "Mustafa Mercimek", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 0}, {"id": 79, "name": "Alper Özel", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 0}, {"id": 80, "name": "Canan Durmaz", "phone": "", "title": "Hanım", "totalLessons": 2, "doneLessons": 0}, {"id": 81, "name": "Abdullah Ensar Çağılcı", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 0}, {"id": 82, "name": "Berat Atalı", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 0}, {"id": 83, "name": "Enes Özcan", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 0}, {"id": 84, "name": "Sercan Kayapınar", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 0}, {"id": 85, "name": "Bartu Çatak", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 0}, {"id": 86, "name": "Furkan Aydın", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 0}, {"id": 87, "name": "Mücahit Bayrak", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 0}, {"id": 88, "name": "Onur Topal", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 0}, {"id": 89, "name": "Kemal Kılıç", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 0}, {"id": 90, "name": "İrem Yıldırım", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 0}, {"id": 91, "name": "Mücahit Kaya", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 0}, {"id": 92, "name": "Mehmet Topcuoğlu", "phone": "", "title": "Bey", "totalLessons": 2, "doneLessons": 0}, {"id": 93, "name": "Naim Kök", "phone": "", "title": "Bey", "totalLessons": 4, "doneLessons": 0}, {"id": 94, "name": "Mehmet Akif Kulak", "phone": "", "title": "Bey", "totalLessons": 4, "doneLessons": 1}, {"id": 95, "name": "Furkan Şen", "phone": "", "title": "Bey", "totalLessons": 4, "doneLessons": 0}, {"id": 96, "name": "Fatih Hati", "phone": "", "title": "Bey", "totalLessons": 4, "doneLessons": 0}, {"id": 97, "name": "Harun Duzla", "phone": "", "title": "Bey", "totalLessons": 4, "doneLessons": 0}, {"id": 98, "name": "Cihan Süzen", "phone": "", "title": "Bey", "totalLessons": 4, "doneLessons": 0}, {"id": 99, "name": "Edip Yılmaz", "phone": "", "title": "Bey", "totalLessons": 4, "doneLessons": 0}, {"id": 100, "name": "Alperen Metin", "phone": "", "title": "Bey", "totalLessons": 4, "doneLessons": 0}, {"id": 101, "name": "Erkin Tuzcular", "phone": "", "title": "Bey", "totalLessons": 4, "doneLessons": 0}, {"id": 102, "name": "Burak Koçak", "phone": "", "title": "Bey", "totalLessons": 4, "doneLessons": 0}];
+const DEFAULT_TEMPLATE = `🎵 Merhabalar [İsim] [Hitap], ben klarnet eğitmeni Denizhan Yücel.
+
+Harun Akkaya Online Klarnet Eğitimi olarak birebir derslerimizi birlikte keyifli ve verimli bir şekilde işleyeceğiz!
+
+Klarnet eğitiminiz için elimizden gelenin fazlasını yapacağız 🙏
+
+> ⭐️ *Küçük Bir Rica:* Eğitim sürecimizi en verimli ve sağlıklı şekilde planlayabilmemiz adına, mesajın tamamını dikkatlice okumanızı rica ederiz.
+
+🗓️ İlk Ders Planlaması ve Saat Aralığı:
+Derslerimizi *09:00 - 22:00* saatleri arasında, *her saat başı* (09:00, 10:00, 11:00 ... 21:00 / 22:00) olacak şekilde planlıyoruz. Her hafta 1 özel ders yaparak bu şekilde ilerleyeceğiz.
+
+📌 Birebir Dersler Hakkında:
+- ⏱️ Ders Süresi: 45 dakika
+- 💻 Platform: Google Meet üzerinden yapılacaktır.
+- 🎟️ Ders Paketi: Toplamda [Hak] özel ders hakkınız bulunmaktadır. (Kalan: [Kalan])
+- 📅 Ders Sıklığı: Her hafta 1 ders şeklinde ilerleyeceğiz.
+
+🪄 Harun Akkaya Online Klarnet Eğitimi’ne kayıt olduğunuz için teşekkür ederiz 🙏 🎶🎶`;
+
+const HOURS = [11,12,13,14,15,16,17,18,19,20,21,22,23];
+const LS_KEYS = {
+  students: 'dy_students_s13_1453', bookings: 'dy_bookings_s13_1453',
+  closed: 'dy_closed_s13_1453', template: 'dy_wa_template_s13_1453', settings: 'dy_settings_s13_1453'
+};
+let storedStudents = JSON.parse(localStorage.getItem(LS_KEYS.students) || 'null');
+let state = {
+  students: (storedStudents && storedStudents.length) ? storedStudents : INITIAL_STUDENTS,
+  bookings: JSON.parse(localStorage.getItem(LS_KEYS.bookings) || '[]'),
+  closed: JSON.parse(localStorage.getItem(LS_KEYS.closed) || '{}'),
+  template: localStorage.getItem(LS_KEYS.template) || DEFAULT_TEMPLATE,
+  settings: JSON.parse(localStorage.getItem(LS_KEYS.settings) || '{"publicUrl":"","appendLink":false}'),
+  selectedDate: formatDateKey(new Date()), selectedHour: null,
+  adminMode: sessionStorage.getItem('dy_admin_1453') === '1'
+};
+
+function formatDateKey(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function getDays(n=14) {
+  const arr = [], names = ['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
+  for (let i=0;i<n;i++) { const d = new Date(); d.setDate(d.getDate()+i); arr.push({ key: formatDateKey(d), label: d.getDate()+'/'+(d.getMonth()+1), day: i===0?'Bugün':names[d.getDay()] }); }
+  return arr;
+}
+function getWeekKey(dateStr) {
+  const [y,m,d] = dateStr.split('-').map(Number);
+  const dt = new Date(y, m-1, d);
+  dt.setDate(dt.getDate() - ((dt.getDay()+6)%7));
+  return formatDateKey(dt);
+}
+function cleanPhone(p) {
+  let d = String(p||'').replace(/\D/g,'');
+  if (d.startsWith('0')) d = '90' + d.slice(1);
+  if (d.length === 10 && d.startsWith('5')) d = '90' + d;
+  return d;
+}
+function buildWaUrl(phone, text) {
+  const params = new URLSearchParams();
+  const c = cleanPhone(phone);
+  if (c) params.set('phone', c);
+  params.set('text', text);
+  return 'https://api.whatsapp.com/send?' + params.toString();
+}
+function renderMessage(s) {
+  const first = (s.name||'').trim().split(/\s+/)[0]||'';
+  const total = Number(s.totalLessons)||0, done = Number(s.doneLessons)||0, left = Math.max(0, total-done);
+  let msg = state.template.replaceAll('[İsim]', first).replaceAll('[Hitap]', s.title||'Bey')
+    .replaceAll('[Hak]', String(total)).replaceAll('[Yapılan]', String(done)).replaceAll('[Kalan]', String(left));
+  if (state.settings.appendLink && state.settings.publicUrl && state.settings.publicUrl.startsWith('http')) {
+    const u = new URL(state.settings.publicUrl);
+    if (s.name) u.searchParams.set('ad', s.name);
+    if (s.phone) u.searchParams.set('tel', s.phone);
+    msg += `\n\n📅 Online Randevu Linkiniz:\n${u.toString()}`;
+  }
+  return msg;
+}
+function saveAll() {
+  localStorage.setItem(LS_KEYS.students, JSON.stringify(state.students));
+  localStorage.setItem(LS_KEYS.bookings, JSON.stringify(state.bookings));
+  localStorage.setItem(LS_KEYS.closed, JSON.stringify(state.closed));
+  localStorage.setItem(LS_KEYS.template, state.template);
+  localStorage.setItem(LS_KEYS.settings, JSON.stringify(state.settings));
+}
+function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.style.display = 'block'; setTimeout(() => el.style.display='none', 2600); }
+function copyText(t) { navigator.clipboard.writeText(t).then(() => showToast('Kopyalandı! (UTF-8)')); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+async function syncFromGoogleSheets() {
+  const statusEl = document.getElementById('syncStatus');
+  statusEl.textContent = 'Google Sheets okunuyor...';
+  try {
+    const res = await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${SHEET_GID}`, { cache:'no-store' });
+    if (!res.ok) throw new Error('HTTP '+res.status);
+    const rows = parseCSV(await res.text());
+    const parsed = [];
+    for (let i=1;i<rows.length;i++) {
+      const r = rows[i], no = parseInt(r[0],10), name = (r[1]||'').trim();
+      if (!name || name.toUpperCase()==='TOPLAM') continue;
+      const existing = state.students.find(s => s.name.toLowerCase()===name.toLowerCase());
+      parsed.push({ id: isNaN(no)?(Date.now()+i):no, name, phone: existing?existing.phone:'', title: existing?existing.title:'Bey', totalLessons: parseInt(r[2],10)||0, doneLessons: parseInt(r[3],10)||0 });
+    }
+    if (parsed.length) { state.students = parsed; saveAll(); renderAdminView(); statusEl.textContent = `Güncellendi (${parsed.length} öğrenci)`; showToast('Sheets senkronize edildi!'); }
+  } catch(e) {
+    statusEl.textContent = 'Canlı okuma için tablo "Bağlantıya sahip olan herkes" olarak paylaşılmalı.';
+    showToast('Paylaşım iznini kontrol edin.');
+  }
+}
+function parseCSV(text) {
+  const rows=[]; let row=[], val='', inQ=false;
+  for (let i=0;i<text.length;i++) {
+    const c=text[i], n=text[i+1];
+    if (inQ) { if (c==='"'&&n==='"'){val+='"';i++;} else if (c==='"')inQ=false; else val+=c; }
+    else { if (c==='"')inQ=true; else if (c===','){row.push(val);val='';} else if (c==='\n'||c==='\r'){if(c==='\r'&&n==='\n')i++;row.push(val);rows.push(row);row=[];val='';} else val+=c; }
+  }
+  if (val||row.length){row.push(val);rows.push(row);}
+  return rows;
+}
+function renderDays(id) { document.getElementById(id).innerHTML = getDays(14).map(d => `<button class="day-btn ${d.key===state.selectedDate?'active':''}" onclick="selectDate('${d.key}')"><small>${d.day}</small>${d.label}</button>`).join(''); }
+function selectDate(k) { state.selectedDate=k; renderStudentView(); renderAdminView(); }
+function slotStatus(d,h) { const b = state.bookings.find(x=>x.date===d&&x.hour===h); if(b)return b.status; if(state.closed[`${d}_${h}`])return 'closed'; return 'free'; }
+function renderStudentView() {
+  renderDays('studentDays');
+  document.getElementById('studentSlots').innerHTML = HOURS.map(h => {
+    const st = slotStatus(state.selectedDate, h);
+    const label = st==='free'?'Müsait':st==='pending'?'Onay Bekliyor':st==='booked'?'Dolu':'Kapalı';
+    return `<div class="slot ${st}" onclick="${st==='free'?`openBooking(${h})`:''}"><div class="time">${String(h).padStart(2,'0')}:00</div><div class="badge">${label}</div></div>`;
+  }).join('');
+}
+function openBooking(h) { state.selectedHour=h; document.getElementById('bookingSlotLabel').textContent=`${state.selectedDate} • ${String(h).padStart(2,'0')}:00 (45 dk)`; document.getElementById('bookingModal').classList.add('open'); }
+function submitBooking() {
+  const name = document.getElementById('bookName').value.trim(), phone = document.getElementById('bookPhone').value.trim();
+  if (!name || !phone) { alert('Lütfen İsim Soyisim ve Telefon numarasını girin.'); return; }
+  const wk = getWeekKey(state.selectedDate), np = cleanPhone(phone), nn = name.toLowerCase().replace(/\s+/g,' ');
+  if (state.bookings.some(b => getWeekKey(b.date)===wk && ((np && cleanPhone(b.phone)===np) || (b.name||'').toLowerCase().replace(/\s+/g,' ')===nn))) {
+    alert('Her öğrenci her hafta 1 defa ders saati seçebilir. Saat değişikliği için lütfen eğitmeninizle iletişime geçin.'); return;
+  }
+  const newBooking = { id:Date.now(), date:state.selectedDate, hour:state.selectedHour, name, phone, status:'pending' };
+  state.bookings.push(newBooking);
+  saveAll(); closeModal('bookingModal'); renderStudentView(); renderAdminView(); showToast('Randevu talebiniz alındı!');
+  if (apiClient.isConfigured()) {
+    apiClient.createBooking(newBooking).then(() => syncBookingsFromBackend(true)).catch(() => showToast('Sunucu kaydı gecikti, yerel kayıt tutuldu.'));
+  }
+}
+function buildGcalUrl(b) {
+  const s = `${b.date.replaceAll('-','')}T${String(b.hour).padStart(2,'0')}0000`, e = `${b.date.replaceAll('-','')}T${String(b.hour).padStart(2,'0')}4500`;
+  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent('Klarnet Dersi - '+b.name)}&dates=${s}/${e}&ctz=Europe/Istanbul&details=${encodeURIComponent('Öğrenci: '+b.name+'\nTelefon: '+b.phone+'\nPlatform: Google Meet')}`;
+}
+function downloadICS(id) {
+  const b = state.bookings.find(x=>x.id===id); if (!b) return;
+  const s = `${b.date.replaceAll('-','')}T${String(b.hour).padStart(2,'0')}0000`, e = `${b.date.replaceAll('-','')}T${String(b.hour).padStart(2,'0')}4500`;
+  const ics = ['BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT',`UID:dy-${b.id}@klarnet`,`DTSTART;TZID=Europe/Istanbul:${s}`,`DTEND;TZID=Europe/Istanbul:${e}`,`SUMMARY:Klarnet Dersi - ${b.name}`,'END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics],{type:'text/calendar;charset=utf-8'})); a.download = `Klarnet_${b.date}_${b.hour}.ics`; a.click();
+}
+let reschedulingId = null;
+function openReschedule(id) {
+  const b = state.bookings.find(x=>x.id===id); if (!b) return;
+  reschedulingId = id;
+  document.getElementById('rescheduleInfo').textContent = `${b.name} • Mevcut: ${b.date} ${String(b.hour).padStart(2,'0')}:00`;
+  document.getElementById('rescheduleDate').value = b.date;
+  document.getElementById('rescheduleHour').innerHTML = HOURS.map(h=>`<option value="${h}" ${h===b.hour?'selected':''}>${String(h).padStart(2,'0')}:00</option>`).join('');
+  document.getElementById('rescheduleModal').classList.add('open');
+}
+function saveReschedule() {
+  const b = state.bookings.find(x=>x.id===reschedulingId); if (!b) return;
+  const nd = document.getElementById('rescheduleDate').value, nh = Number(document.getElementById('rescheduleHour').value);
+  if (state.bookings.some(x=>x.id!==b.id && x.date===nd && x.hour===nh)) { alert('Bu saatte başka bir randevu var.'); return; }
+  b.date = nd; b.hour = nh; b.status = 'booked';
+  saveAll(); closeModal('rescheduleModal'); renderAdminView(); renderStudentView(); showToast('Saat güncellendi ve Google Takvim linki yenilendi!');
+  if (apiClient.isConfigured()) {
+    apiClient.rescheduleBooking(b.id, nd, nh).then(() => syncBookingsFromBackend(true)).catch(() => showToast('Takvim API güncellemesi gecikti.'));
+  }
+}
+function toggleAdminMode() {
+  if (state.adminMode) { state.adminMode=false; sessionStorage.removeItem('dy_admin_1453'); applyMode(); }
+  else { document.getElementById('pinInput').value=''; document.getElementById('pinModal').classList.add('open'); }
+}
+function verifyPin() {
+  const pinVal = document.getElementById('pinInput').value;
+    const enc = new TextEncoder().encode(pinVal);
+    crypto.subtle.digest('SHA-256', enc).then(buf => {
+      const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+      if (hex === '84488016f3339d719f2e109b7df9c383b4e03f268b38c6e0a52f169db023c6c7') {
+        state.adminMode=true; sessionStorage.setItem('dy_admin_1453','1'); closeModal('pinModal'); applyMode();
+      } else {
+        alert('Hatalı şifre!');
+      }
+    });
+    return;
+    if (false) { state.adminMode=true; sessionStorage.setItem('dy_admin_1453','1'); closeModal('pinModal'); applyMode(); }
+  else alert('Hatalı PIN!');
+}
+function applyMode() {
+  document.getElementById('studentView').classList.toggle('hidden', state.adminMode);
+  document.getElementById('adminView').classList.toggle('hidden', !state.adminMode);
+  document.getElementById('btnToggleAdmin').textContent = state.adminMode ? '← Öğrenci Ekranına Dön' : '🔒 Yönetici Paneli';
+  if (state.adminMode) renderAdminView();
+}
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
+  ['students','bookings','availability','whatsapp'].forEach(t=>document.getElementById('tab-'+t).classList.toggle('hidden', t!==tab));
+}
+function addStudentManual() {
+  const name = document.getElementById('newStName').value.trim(); if (!name) return;
+  state.students.push({ id:state.students.length+1, name, phone:document.getElementById('newStPhone').value.trim(), title:document.getElementById('newStTitle').value, totalLessons:Number(document.getElementById('newStTotal').value)||4, doneLessons:Number(document.getElementById('newStDone').value)||0 });
+  closeModal('addStudentModal'); saveAll(); renderAdminView(); showToast('Öğrenci eklendi!');
+}
+function updatePhone(id,v){const s=state.students.find(x=>x.id===id);if(s){s.phone=v.trim();saveAll();renderStudentsTable();}}
+function adjustDone(id,d){const s=state.students.find(x=>x.id===id);if(s){s.doneLessons=Math.max(0,Math.min(s.totalLessons,(s.doneLessons||0)+d));saveAll();renderAdminView();}}
+function adjustTotal(id,v){const s=state.students.find(x=>x.id===id);if(s){s.totalLessons=Math.max(1,Number(v)||1);saveAll();renderAdminView();}}
+function toggleTitle(id){const s=state.students.find(x=>x.id===id);if(s){s.title=s.title==='Hanım'?'Bey':'Hanım';saveAll();renderStudentsTable();}}
+function deleteStudent(id){if(!confirm('Silinsin mi?'))return;state.students=state.students.filter(x=>x.id!==id);saveAll();renderAdminView();}
+function copyStudentMsg(id){const s=state.students.find(x=>x.id===id);if(s)copyText(renderMessage(s));}
+function exportStudentsCSV(){
+  const header=['No','Ad Soyad','Toplam Ders Hakkı','Yapılan Ders Sayısı','Kalan Ders Hakkı','Telefon','Hitap'];
+  const rows=state.students.map((s,i)=>[i+1,s.name,s.totalLessons,s.doneLessons,Math.max(0,s.totalLessons-s.doneLessons),s.phone||'',s.title]);
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\uFEFF'+[header,...rows].map(r=>r.map(v=>`"${String(v).replaceAll('"','""')}"`).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8;'})); a.download='13_sezon_guncel.csv'; a.click();
+}
+function renderStudentsTable() {
+  const q=(document.getElementById('studentSearch').value||'').toLowerCase(), f=document.getElementById('studentFilter').value;
+  const list=state.students.filter(s=>{const left=Math.max(0,s.totalLessons-s.doneLessons);if(f==='active'&&left<=0)return false;if(f==='done'&&left>0)return false;if(q&&!s.name.toLowerCase().includes(q))return false;return true;});
+  document.getElementById('studentsTableBody').innerHTML=list.map(s=>{
+    const left=Math.max(0,s.totalLessons-s.doneLessons), waHref=buildWaUrl(s.phone,renderMessage(s));
+    return `<tr><td>${s.id}</td><td><b>${s.name}</b></td><td><input type="tel" value="${s.phone||''}" style="width:118px;padding:4px 6px;" onchange="updatePhone(${s.id},this.value)"></td><td><button class="btn btn-ghost btn-sm" onclick="toggleTitle(${s.id})">${s.title}</button></td><td><input type="number" min="1" value="${s.totalLessons}" style="width:56px;padding:4px 6px;" onchange="adjustTotal(${s.id},this.value)"></td><td><div class="flex-gap"><button class="btn btn-ghost btn-sm" onclick="adjustDone(${s.id},-1)">-</button><b>${s.doneLessons}</b><button class="btn btn-ghost btn-sm" onclick="adjustDone(${s.id},1)">+</button></div></td><td><b>${left}</b></td><td><span class="pill ${left>0?'pill-active':'pill-done'}">${left>0?'Aktif':'Tamamlandı'}</span></td><td><div class="flex-gap"><button class="btn btn-ghost btn-sm" onclick="copyStudentMsg(${s.id})">📋</button><a class="btn btn-wa btn-sm" href="${waHref}" target="_blank" rel="noopener">WhatsApp</a><button class="btn btn-danger btn-sm" onclick="deleteStudent(${s.id})">✕</button></div></td></tr>`;
+  }).join('');
+}
+function renderAdminView() {
+  const totalStudents=state.students.length, totalHak=state.students.reduce((a,s)=>a+(Number(s.totalLessons)||0),0), totalDone=state.students.reduce((a,s)=>a+(Number(s.doneLessons)||0),0);
+  document.getElementById('adminStats').innerHTML=`<div class="stat"><div class="label">Toplam Öğrenci</div><div class="val">${totalStudents}</div></div><div class="stat"><div class="label">Toplam Ders Hakkı</div><div class="val">${totalHak}</div></div><div class="stat"><div class="label">Yapılan Ders</div><div class="val">${totalDone}</div></div><div class="stat"><div class="label">Kalan Ders Hakkı</div><div class="val" style="color:var(--gold);">${Math.max(0,totalHak-totalDone)}</div></div>`;
+  renderStudentsTable();
+  const bl=document.getElementById('bookingsList');
+  if(!state.bookings.length)bl.innerHTML='<p style="color:var(--muted);font-size:13px;">Henüz randevu talebi yok.</p>';
+  else bl.innerHTML=state.bookings.map(b=>`<div style="border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;"><div><b>${b.name}</b> • ${b.phone}<div style="font-size:12px;color:var(--muted);">${b.date} • ${String(b.hour).padStart(2,'0')}:00 <span class="pill ${b.status==='booked'?'pill-active':'pill-pending'}">${b.status==='booked'?'Onaylandı':'Onay Bekliyor'}</span></div></div><div class="flex-gap">${b.status==='pending'?`<button class="btn btn-emerald btn-sm" onclick="approveBooking(${b.id})">Onayla</button>`:''}<button class="btn btn-ghost btn-sm" onclick="openReschedule(${b.id})">Saati Değiştir</button><a class="btn btn-primary btn-sm" href="${buildGcalUrl(b)}" target="_blank" rel="noopener">Google Takvim</a><button class="btn btn-ghost btn-sm" onclick="downloadICS(${b.id})">.ics</button><a class="btn btn-wa btn-sm" href="${buildWaUrl(b.phone,'Merhaba '+b.name+', klarnet dersiniz '+b.date+' saat '+String(b.hour).padStart(2,'0')+':00 olarak planlanmıştır. 🎶')}" target="_blank" rel="noopener">WhatsApp</a><button class="btn btn-danger btn-sm" onclick="deleteBooking(${b.id})">Sil</button></div></div>`).join('');
+  renderDays('adminDays');
+  document.getElementById('adminSlots').innerHTML=HOURS.map(h=>{const st=slotStatus(state.selectedDate,h);return `<div class="slot ${st}" onclick="toggleHour('${state.selectedDate}',${h})"><div class="time">${String(h).padStart(2,'0')}:00</div><div class="badge">${st==='free'?'Açık':st==='closed'?'Kapalı':st==='pending'?'Bekliyor':'Dolu'}</div></div>`; }).join('');
+  document.getElementById('publicSiteUrl').value=state.settings.publicUrl||'';
+  const apiInp=document.getElementById('appsScriptUrlInput');if(apiInp)apiInp.value=ONLINE_API_CONFIG.endpointUrl||'';
+  document.getElementById('appendLinkToggle').checked=!!state.settings.appendLink;
+  document.getElementById('waTemplateInput').value=state.template;
+  updateTemplatePreview();
+}
+function approveBooking(id){const b=state.bookings.find(x=>x.id===id);if(b){b.status='booked';if(apiClient.isConfigured())apiClient.approveBooking(id).catch(()=>{});}saveAll();renderAdminView();renderStudentView();}
+function deleteBooking(id){state.bookings=state.bookings.filter(x=>x.id!==id);if(apiClient.isConfigured())apiClient.deleteBooking(id).catch(()=>{});saveAll();renderAdminView();renderStudentView();}
+function toggleHour(d,h){const k=`${d}_${h}`;if(state.closed[k])delete state.closed[k];else state.closed[k]=true;saveAll();renderAdminView();renderStudentView();}
+function bulkDay(mode){HOURS.forEach(h=>{const k=`${state.selectedDate}_${h}`;if(mode==='open')delete state.closed[k];else if(mode==='close')state.closed[k]=true;else if(mode==='evening'){if(h<17)state.closed[k]=true;else delete state.closed[k];}});saveAll();renderAdminView();renderStudentView();}
+function saveSettings(){state.settings.publicUrl=document.getElementById('publicSiteUrl').value.trim();state.settings.appendLink=document.getElementById('appendLinkToggle').checked;state.template=document.getElementById('waTemplateInput').value;saveAll();}
+function resetTemplate(){state.template=DEFAULT_TEMPLATE;document.getElementById('waTemplateInput').value=DEFAULT_TEMPLATE;saveAll();updateTemplatePreview();}
+function getPreviewText(){return renderMessage({name:'Harun',title:'Bey',totalLessons:4,doneLessons:0,phone:''});}
+function updateTemplatePreview(){const t=getPreviewText();document.getElementById('waPreviewBox').textContent=t;document.getElementById('testWaBtn').href=buildWaUrl('',t);}
+
+
+// === GOOGLE APPS SCRIPT / ONLINE BACKEND API CLIENT ===
+const ONLINE_API_CONFIG = {
+  // Yayınladığınız Google Apps Script Web App URL'sini buraya yapıştırın:
+  endpointUrl: localStorage.getItem('dy_apps_script_url_1453') || '',
+  calendarId: 'primary'
+};
+
+const apiClient = {
+  isConfigured() {
+    return Boolean(ONLINE_API_CONFIG.endpointUrl && ONLINE_API_CONFIG.endpointUrl.startsWith('https://'));
+  },
+  setEndpoint(url) {
+    ONLINE_API_CONFIG.endpointUrl = (url || '').trim();
+    localStorage.setItem('dy_apps_script_url_1453', ONLINE_API_CONFIG.endpointUrl);
+  },
+  async listBookings() {
+    if (!this.isConfigured()) return null;
+    const sep = ONLINE_API_CONFIG.endpointUrl.includes('?') ? '&' : '?';
+    const res = await fetch(`${ONLINE_API_CONFIG.endpointUrl}${sep}action=listBookings`, { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    return Array.isArray(data.bookings) ? data.bookings : [];
+  },
+  async createBooking(booking) {
+    if (!this.isConfigured()) return { ok: false, offline: true };
+    const res = await fetch(ONLINE_API_CONFIG.endpointUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'createBooking', booking })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return await res.json();
+  },
+  async approveBooking(id) {
+    if (!this.isConfigured()) return { ok: false, offline: true };
+    const res = await fetch(ONLINE_API_CONFIG.endpointUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'approveBooking', pin: ONLINE_API_CONFIG.adminPin, id })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return await res.json();
+  },
+  async rescheduleBooking(id, newDate, newHour) {
+    if (!this.isConfigured()) return { ok: false, offline: true };
+    const res = await fetch(ONLINE_API_CONFIG.endpointUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action: 'rescheduleBooking',
+        pin: ONLINE_API_CONFIG.adminPin,
+        id,
+        date: newDate,
+        hour: newHour,
+        timeZone: 'Europe/Istanbul'
+      })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return await res.json();
+  },
+  async deleteBooking(id) {
+    if (!this.isConfigured()) return { ok: false, offline: true };
+    const res = await fetch(ONLINE_API_CONFIG.endpointUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'deleteBooking', pin: ONLINE_API_CONFIG.adminPin, id })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return await res.json();
+  }
+};
+
+async function syncBookingsFromBackend(silent = true) {
+  if (!apiClient.isConfigured()) return;
+  try {
+    const remote = await apiClient.listBookings();
+    if (Array.isArray(remote)) {
+      state.bookings = remote;
+      saveAll();
+      renderStudentView();
+      if (state.adminMode) renderAdminView();
+      if (!silent) showToast('Online randevular güncellendi!');
+    }
+  } catch (err) {
+    if (!silent) showToast('Backend bağlantısı kurulamadı (yerel mod aktif).');
+  }
+}
+
+function saveAppsScriptEndpoint() {
+  const inp = document.getElementById('appsScriptUrlInput');
+  if (!inp) return;
+  apiClient.setEndpoint(inp.value);
+  showToast(apiClient.isConfigured() ? 'Online API URL kaydedildi!' : 'API URL temizlendi (yerel mod).');
+  syncBookingsFromBackend(false);
+}
+
+(function init(){
+  const p=new URLSearchParams(window.location.search), ad=p.get('ad'), tel=p.get('tel');
+  if(ad||tel){if(ad)document.getElementById('bookName').value=ad;if(tel)document.getElementById('bookPhone').value=tel;const b=document.getElementById('prefillBanner');b.textContent=`Hoş geldiniz ${ad||''}! Bilgileriniz otomatik dolduruldu, aşağıdan uygun bir ders saati seçebilirsiniz.`;b.classList.remove('hidden');}
+  renderStudentView(); applyMode(); syncBookingsFromBackend(true);
+})();
+</script>
+</body>
+</html>
